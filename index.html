@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#689f38">
+<title>مزرعه اعداد | Number Farm</title>
+<meta name="description" content="بازی آموزشی ریاضی با تم مزرعه — مسئله‌ها را درست جواب بده، بکار و برداشت کن">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffca28'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%237cb342'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="sky-scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+</div>
+
+<div id="coin-layer" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- ================= صفحهٔ شروع ================= -->
+<section id="start-screen" class="screen">
+  <div class="start-card">
+    <div class="mascot" aria-hidden="true">
+      <svg viewBox="0 0 120 150" width="130" height="160">
+        <path d="M60 78 V130" stroke="#33691e" stroke-width="8" stroke-linecap="round"/>
+        <path d="M60 100 C42 96 34 82 40 70 C54 76 60 86 60 100" fill="#558b2f"/>
+        <path d="M60 108 C78 104 88 92 82 78 C68 84 61 94 60 108" fill="#689f38"/>
+        <g fill="#ffca28">
+          <ellipse cx="60" cy="18" rx="8" ry="15"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(45 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(90 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(135 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(180 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(225 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(270 60 44)"/>
+          <ellipse cx="60" cy="18" rx="8" ry="15" transform="rotate(315 60 44)"/>
+        </g>
+        <circle cx="60" cy="44" r="21" fill="#795548"/>
+        <circle cx="52" cy="40" r="3.2" fill="#fff"/>
+        <circle cx="68" cy="40" r="3.2" fill="#fff"/>
+        <circle cx="52.5" cy="41" r="1.7" fill="#3e2723"/>
+        <circle cx="67.5" cy="41" r="1.7" fill="#3e2723"/>
+        <path d="M50 50 Q60 58 70 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="game-title">مزرعه اعداد</h1>
+    <p class="game-sub">مسئله‌های ریاضی را درست جواب بده، بکار و برداشت کن و مزرعه‌ات را بزرگ کن!</p>
+    <div id="start-stats" class="start-stats"></div>
+    <div class="start-actions">
+      <button id="btn-start" class="btn btn-primary btn-big">شروع بازی</button>
+      <div class="start-row">
+        <button id="btn-help-start" class="btn btn-ghost">راهنما</button>
+        <button id="btn-settings-start" class="btn btn-ghost">تنظیمات</button>
+      </div>
+    </div>
+    <p class="credit">ساخته‌شده با HTML و CSS و جاوااسکریپت خالص — بدون هیچ وابستگی</p>
+  </div>
+</section>
+
+<!-- ================= صفحهٔ بازی ================= -->
+<section id="game-screen" class="screen hidden">
+  <header id="hud">
+    <div class="hud-group">
+      <div class="hud-chip" id="chip-coins">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="10" fill="#f9a825"/><circle cx="12" cy="12" r="6.5" fill="#ffd54f"/></svg>
+        <span id="hud-coins">۰</span>
+      </div>
+      <div class="hud-chip" id="chip-hearts"></div>
+      <div class="hud-chip" id="chip-streak">زنجیره <span id="hud-streak">۰</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="hud-chip" id="chip-level">مرحله <span id="hud-level">۱</span>
+        <div class="xpbar"><div id="xp-fill"></div></div>
+      </div>
+      <div class="hud-chip" id="chip-day">
+        <span id="hud-weather-icon"></span>
+        <span id="hud-day">روز ۱</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="farm-wrap">
+    <div id="farm">
+      <div id="plots"></div>
+      <div id="yard"></div>
+    </div>
+  </main>
+
+  <footer id="toolbar">
+    <button id="btn-shop" class="btn">فروشگاه</button>
+    <button id="btn-help" class="btn">راهنما</button>
+    <button id="btn-settings" class="btn">تنظیمات</button>
+  </footer>
+</section>
+
+<!-- ================= مودال مسئله ================= -->
+<div id="modal-problem" class="modal-overlay hidden">
+  <div class="modal problem-modal">
+    <h2 class="modal-title">بکار باغچه</h2>
+    <div id="problem-text" class="problem-text">۳ + ۴ = ؟</div>
+    <div class="timer-track"><div id="problem-timer" class="timer-fill"></div></div>
+    <div id="answer-display" class="answer-display">؟</div>
+    <div id="problem-feedback" class="problem-feedback"></div>
+    <div class="keypad">
+      <button class="key" data-k="1">۱</button>
+      <button class="key" data-k="2">۲</button>
+      <button class="key" data-k="3">۳</button>
+      <button class="key" data-k="4">۴</button>
+      <button class="key" data-k="5">۵</button>
+      <button class="key" data-k="6">۶</button>
+      <button class="key" data-k="7">۷</button>
+      <button class="key" data-k="8">۸</button>
+      <button class="key" data-k="9">۹</button>
+      <button id="btn-clear" class="key key-fn">پاک</button>
+      <button class="key" data-k="0">۰</button>
+      <button id="btn-submit" class="key key-ok">تأیید</button>
+    </div>
+    <button id="btn-cancel-problem" class="btn-plain">انصراف</button>
+  </div>
+</div>
+
+<!-- ================= مودال فروشگاه ================= -->
+<div id="modal-shop" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title">فروشگاه مزرعه</h2>
+    <p class="shop-balance">سکه‌های تو: <b id="shop-coins">۰</b></p>
+    <div id="shop-items"></div>
+    <p class="shop-hint">برای باز کردن باغچه‌های قفل‌شده، در مزرعه روی آن‌ها کلیک کن.</p>
+    <button class="btn btn-close-modal">بستن</button>
+  </div>
+</div>
+
+<!-- ================= مودال راهنما ================= -->
+<div id="modal-help" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title">راهنمای بازی</h2>
+    <ol class="help-list">
+      <li>روی باغچهٔ خالی کلیک کن تا یک مسئلهٔ ریاضی برایت بیاید.</li>
+      <li>پاسخ را با صفحه‌کلید بازی بنویس و «تأیید» را بزن؛ اگر درست جواب بدهی، بذر در باغچه کاشته می‌شود.</li>
+      <li>چند لحظه صبر کن تا محصول رشد کند؛ وقتی باغچه می‌درخشید، روی محصول کلیک کن تا برداشت شود و سکه بگیری.</li>
+      <li>پاسخ‌های درستِ پشت‌سرهم «زنجیره» می‌سازند و سکهٔ بیشتری می‌دهند. پاسخ نادرست یا تمام‌شدن وقت، یک آب‌پاش کم می‌کند.</li>
+      <li>هر ۶ برداشت یک روز کامل می‌شود: آب‌پاش‌ها پُر می‌شوند و هوا عوض می‌شود. هوای بارانی رشد را سریع‌تر و هوای بادی وقتِ پاسخ را کوتاه‌تر می‌کند.</li>
+      <li>با سکه‌ها از فروشگاه چاه، مترسک و آسیاب بخر؛ و برای باز کردن باغچه‌های قفل‌شده روی آن‌ها کلیک کن.</li>
+      <li>هرچه مرحله‌ات بالاتر برود، مسائل سخت‌تر می‌شوند: جمع، تفریق، ضرب و تقسیم.</li>
+    </ol>
+    <button class="btn btn-close-modal">فهمیدم</button>
+  </div>
+</div>
+
+<!-- ================= مودال تنظیمات ================= -->
+<div id="modal-settings" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title">تنظیمات</h2>
+    <label class="setting-row"><input type="checkbox" id="chk-sound"><span>صداها</span></label>
+    <label class="setting-row"><input type="checkbox" id="chk-music"><span>موسیقی پس‌زمینه</span></label>
+    <hr>
+    <button id="btn-reset" class="btn btn-danger">پاک کردن کل پیشرفت</button>
+    <div class="settings-close"><button class="btn btn-close-modal">بستن</button></div>
+  </div>
+</div>
+
+<!-- ================= مودال پایان روز ================= -->
+<div id="modal-summary" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title">آب‌پاش‌ها خالی شد!</h2>
+    <p class="sum-text">دیگر آب برای آبیاری نداری. کمی استراحت کن و بعد دوباره شروع کن.</p>
+    <div class="sum-grid">
+      <div class="sum-row"><span>پاسخ‌های درست</span><b id="sum-correct">۰</b></div>
+      <div class="sum-row"><span>پاسخ‌های نادرست</span><b id="sum-wrong">۰</b></div>
+      <div class="sum-row"><span>برداشت‌ها</span><b id="sum-harvest">۰</b></div>
+      <div class="sum-row"><span>سکه‌ها</span><b id="sum-coins">۰</b></div>
+      <div class="sum-row"><span>مرحله</span><b id="sum-level">۱</b></div>
+    </div>
+    <div class="sum-actions">
+      <button id="btn-refill" class="btn btn-primary">پُر کردن آب‌پاش‌ها — ۱۰ سکه</button>
+      <button id="btn-restart-day" class="btn">شروع دوبارهٔ روز</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<noscript><p class="noscript-note">برای اجرای بازی باید جاوااسکریپت مرورگر فعال باشد.</p></noscript>
+
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
